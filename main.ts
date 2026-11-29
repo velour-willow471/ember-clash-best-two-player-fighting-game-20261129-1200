@@ -108,9 +108,13 @@ function entryProblems(outDir: string): string[] {
 }
 
 function handIn(): void {
-  // A stale output from an earlier run must not leak into this one.
-  rmSync(OUT, { recursive: true, force: true });
+  // A stale output from an earlier run must not leak into this one. Never
+  // remove OUT itself: in the grader it is a mount point, and removing the
+  // directory fails (EBUSY) — only clear its contents, entry by entry.
   mkdirSync(OUT, { recursive: true });
+  for (const name of readdirSync(OUT)) {
+    rmSync(join(OUT, name), { recursive: true, force: true });
+  }
   cpSync(join(ROOT, 'game'), join(OUT, 'game'), { recursive: true });
   mkdirSync(join(OUT, 'screenshots'), { recursive: true });
   if (existsSync(join(ROOT, 'screenshots'))) {
